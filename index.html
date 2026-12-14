@@ -34,7 +34,7 @@
   </header>
 
   <!-- Hero / Introduction -->
-  <section class="hero">
+  <section class="hero hero-animated">
     <div class="container hero-content">
       <div class="hero-text">
         <p class="greeting">Hello, I'm</p>
@@ -51,7 +51,11 @@
         </div>
       </div>
       <div class="hero-image">
-        <div class="avatar">SA</div>
+        <!-- 3D animated shape drawn with JavaScript on a canvas -->
+        <div class="hero-3d" id="hero3d">
+          <canvas id="heroCanvas" aria-label="Rotating 3D shape animation"></canvas>
+          <div class="avatar avatar-3d">SA</div>
+        </div>
       </div>
     </div>
   </section>
