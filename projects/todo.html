@@ -11,8 +11,8 @@
     body {
       min-height: 100vh;
       font-family: "Inter Tight", Arial, sans-serif;
-      background: linear-gradient(180deg, #12110f 0%, #1c1a17 55%, #5f564d 100%);
-      color: #ece5d8;
+      background: linear-gradient(180deg, #000000 0%, #0b0b0b 55%, #1a1a1a 100%);
+      color: #f5f5f5;
       padding: 40px 20px;
     }
 
@@ -20,18 +20,18 @@
 
     .back {
       display: inline-block;
-      color: #d6cdbd;
+      color: #d4d4d4;
       text-decoration: none;
       font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.12em;
-      border: 1.5px solid #3d3832;
+      border: 1.5px solid #333333;
       border-radius: 999px;
       padding: 9px 18px;
       margin-bottom: 28px;
     }
 
-    .back:hover { border-color: #ece5d8; color: #ece5d8; }
+    .back:hover { border-color: #f5f5f5; color: #f5f5f5; }
 
     h1 {
       font-size: clamp(52px, 13vw, 96px);
@@ -45,13 +45,13 @@
       font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.12em;
-      color: #a69c8f;
+      color: #9e9e9e;
       margin: 14px 0 26px;
     }
 
     .card {
-      background-color: #1b1916;
-      border: 1px solid #2e2a25;
+      background-color: #0f0f0f;
+      border: 1px solid #222222;
       border-radius: 24px;
       padding: 22px;
       box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
@@ -63,23 +63,23 @@
       flex: 1;
       min-width: 0;
       padding: 14px 18px;
-      border: 1.5px solid #34302a;
+      border: 1.5px solid #2a2a2a;
       border-radius: 999px;
-      background-color: #12110f;
-      color: #ece5d8;
+      background-color: #000000;
+      color: #f5f5f5;
       font-family: inherit;
       font-size: 16px;
     }
 
-    input[type="text"]:focus { outline: none; border-color: #ece5d8; }
-    input[type="text"]::placeholder { color: #6b6359; }
+    input[type="text"]:focus { outline: none; border-color: #f5f5f5; }
+    input[type="text"]::placeholder { color: #5c5c5c; }
 
     .add {
       padding: 0 24px;
       border: none;
       border-radius: 999px;
-      background-color: #ece5d8;
-      color: #12110f;
+      background-color: #f5f5f5;
+      color: #000000;
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
@@ -101,10 +101,10 @@
 
     .filter {
       padding: 7px 16px;
-      border: 1.5px solid #3d3832;
+      border: 1.5px solid #333333;
       border-radius: 999px;
       background: none;
-      color: #d6cdbd;
+      color: #d4d4d4;
       font-family: inherit;
       font-size: 12px;
       text-transform: uppercase;
@@ -112,7 +112,7 @@
       cursor: pointer;
     }
 
-    .filter.active, .filter:hover { background-color: #ece5d8; border-color: #ece5d8; color: #12110f; }
+    .filter.active, .filter:hover { background-color: #f5f5f5; border-color: #f5f5f5; color: #000000; }
 
     ul { list-style: none; }
 
@@ -121,7 +121,7 @@
       align-items: center;
       gap: 12px;
       padding: 14px 4px;
-      border-top: 1px solid #2a2622;
+      border-top: 1px solid #1c1c1c;
       animation: slideIn 0.3s ease;
     }
 
@@ -134,23 +134,23 @@
       width: 24px;
       height: 24px;
       flex-shrink: 0;
-      border: 1.5px solid #6b6359;
+      border: 1.5px solid #5c5c5c;
       border-radius: 50%;
       background: none;
-      color: #12110f;
+      color: #000000;
       font-size: 14px;
       cursor: pointer;
     }
 
-    li.done .check { background-color: #ece5d8; border-color: #ece5d8; }
+    li.done .check { background-color: #f5f5f5; border-color: #f5f5f5; }
 
     .text { flex: 1; overflow-wrap: anywhere; font-size: 16px; }
-    li.done .text { text-decoration: line-through; color: #8a8076; }
+    li.done .text { text-decoration: line-through; color: #7a7a7a; }
 
     .delete {
       border: none;
       background: none;
-      color: #7d7469;
+      color: #7a7a7a;
       font-size: 22px;
       line-height: 1;
       cursor: pointer;
@@ -159,7 +159,7 @@
 
     .delete:hover { color: #e7a497; }
 
-    .empty { text-align: center; color: #7d7469; padding: 26px 0 10px; }
+    .empty { text-align: center; color: #7a7a7a; padding: 26px 0 10px; }
 
     .footer {
       display: flex;
@@ -167,22 +167,22 @@
       align-items: center;
       margin-top: 12px;
       padding-top: 14px;
-      border-top: 1px solid #2a2622;
+      border-top: 1px solid #1c1c1c;
       font-size: 13px;
-      color: #a69c8f;
+      color: #9e9e9e;
     }
 
     .clear {
       border: none;
       background: none;
-      color: #a69c8f;
+      color: #9e9e9e;
       font-family: inherit;
       font-size: 13px;
       cursor: pointer;
       text-decoration: underline;
     }
 
-    .clear:hover { color: #ece5d8; }
+    .clear:hover { color: #f5f5f5; }
   </style>
 </head>
 <body>
