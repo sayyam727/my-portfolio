@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator | Sayyam Ali</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Inter Tight", Arial, sans-serif;
+      background: linear-gradient(180deg, #12110f 0%, #1c1a17 55%, #5f564d 100%);
+      color: #ece5d8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 22px;
+    }
+
+    .back {
+      color: #d6cdbd;
+      text-decoration: none;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      border: 1.5px solid #3d3832;
+      border-radius: 999px;
+      padding: 9px 18px;
+    }
+
+    .back:hover { border-color: #ece5d8; color: #ece5d8; }
+
+    .calculator {
+      width: 100%;
+      max-width: 340px;
+      background-color: #1b1916;
+      border: 1px solid #2e2a25;
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .display {
+      background-color: #12110f;
+      border-radius: 18px;
+      padding: 18px 18px 14px;
+      margin-bottom: 18px;
+      text-align: right;
+      min-height: 104px;
+      overflow: hidden;
+    }
+
+    .history {
+      min-height: 20px;
+      font-size: 14px;
+      color: #7d7469;
+      overflow-wrap: anywhere;
+    }
+
+    .result {
+      font-size: 44px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
+      line-height: 1.2;
+    }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      height: 62px;
+      border: none;
+      border-radius: 999px;
+      background-color: #2a2622;
+      color: #ece5d8;
+      font-family: inherit;
+      font-size: 22px;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+    }
+
+    button:hover { background-color: #36312c; }
+    button:active { transform: scale(0.94); }
+    button:focus-visible { outline: 2px solid #ece5d8; outline-offset: 2px; }
+
+    .op { background-color: #3d3832; }
+    .fn { color: #a69c8f; font-size: 18px; }
+    .equals { background-color: #ece5d8; color: #12110f; }
+    .equals:hover { background-color: #ffffff; }
+    .zero { grid-column: span 2; }
+
+    .hint {
+      font-size: 12px;
+      color: #a69c8f;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <a class="back" href="../projects.html">&larr; Back to portfolio</a>
+
+  <main class="calculator">
+    <div class="display" aria-live="polite">
+      <div class="history" id="history"></div>
+      <div class="result" id="result">0</div>
+    </div>
+
+    <div class="keys" id="keys">
+      <button class="fn" data-action="clear">AC</button>
+      <button class="fn" data-action="delete">DEL</button>
+      <button class="fn" data-action="percent">%</button>
+      <button class="op" data-op="/">&divide;</button>
+
+      <button data-num="7">7</button>
+      <button data-num="8">8</button>
+      <button data-num="9">9</button>
+      <button class="op" data-op="*">&times;</button>
+
+      <button data-num="4">4</button>
+      <button data-num="5">5</button>
+      <button data-num="6">6</button>
+      <button class="op" data-op="-">&minus;</button>
+
+      <button data-num="1">1</button>
+      <button data-num="2">2</button>
+      <button data-num="3">3</button>
+      <button class="op" data-op="+">+</button>
+
+      <button class="zero" data-num="0">0</button>
+      <button data-num=".">.</button>
+      <button class="equals" data-action="equals">=</button>
+    </div>
+  </main>
+
+  <p class="hint">You can also use your keyboard: numbers, + - * /, Enter and Backspace.</p>
+
+  <script>
+    // Calculator state
+    let current = "0";      // number being typed
+    let previous = null;    // first number
+    let operator = null;    // + - * /
+    let justCalculated = false;
+
+    const resultBox = document.getElementById("result");
+    const historyBox = document.getElementById("history");
+    const symbols = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+
+    function updateScreen() {
+      resultBox.textContent = current;
+      historyBox.textContent = previous !== null ? previous + " " + symbols[operator] : "";
+    }
+
+    // Do the maths without using eval()
+    function calculate(a, b, op) {
+      const x = parseFloat(a);
+      const y = parseFloat(b);
+      let answer;
+      if (op === "+") answer = x + y;
+      if (op === "-") answer = x - y;
+      if (op === "*") answer = x * y;
+      if (op === "/") {
+        if (y === 0) return "Cannot divide by 0";
+        answer = x / y;
+      }
+      // Remove tiny floating point errors like 0.1 + 0.2 = 0.30000000000000004
+      return String(parseFloat(answer.toFixed(10)));
+    }
+
+    function inputNumber(value) {
+      if (current === "Cannot divide by 0" || justCalculated) {
+        current = "0";
+        justCalculated = false;
+      }
+      if (value === "." && current.includes(".")) return;
+      if (current.length >= 14) return;
+      current = current === "0" && value !== "." ? value : current + value;
+      updateScreen();
+    }
+
+    function chooseOperator(op) {
+      if (current === "Cannot divide by 0") return;
+      if (previous !== null && !justCalculated) {
+        current = calculate(previous, current, operator);
+        if (current === "Cannot divide by 0") {
+          previous = null;
+          operator = null;
+          updateScreen();
+          return;
+        }
+      }
+      previous = current;
+      operator = op;
+      current = "0";
+      justCalculated = false;
+      updateScreen();
+    }
+
+    function equals() {
+      if (previous === null || operator === null) return;
+      historyBox.textContent = previous + " " + symbols[operator] + " " + current + " =";
+      current = calculate(previous, current, operator);
+      resultBox.textContent = current;
+      previous = null;
+      operator = null;
+      justCalculated = true;
+    }
+
+    function clearAll() {
+      current = "0";
+      previous = null;
+      operator = null;
+      justCalculated = false;
+      updateScreen();
+    }
+
+    function deleteLast() {
+      if (justCalculated || current === "Cannot divide by 0") {
+        clearAll();
+        return;
+      }
+      current = current.length > 1 ? current.slice(0, -1) : "0";
+      updateScreen();
+    }
+
+    function percent() {
+      if (current === "Cannot divide by 0") return;
+      current = String(parseFloat((parseFloat(current) / 100).toFixed(10)));
+      updateScreen();
+    }
+
+    // Button clicks
+    document.getElementById("keys").addEventListener("click", function (event) {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.num !== undefined) inputNumber(button.dataset.num);
+      if (button.dataset.op) chooseOperator(button.dataset.op);
+      if (button.dataset.action === "equals") equals();
+      if (button.dataset.action === "clear") clearAll();
+      if (button.dataset.action === "delete") deleteLast();
+      if (button.dataset.action === "percent") percent();
+    });
+
+    // Keyboard support
+    document.addEventListener("keydown", function (event) {
+      const key = event.key;
+      if (/^[0-9.]$/.test(key)) inputNumber(key);
+      else if (["+", "-", "*", "/"].includes(key)) chooseOperator(key);
+      else if (key === "Enter" || key === "=") { event.preventDefault(); equals(); }
+      else if (key === "Backspace") deleteLast();
+      else if (key === "Escape") clearAll();
+      else if (key === "%") percent();
+    });
+
+    updateScreen();
+  </script>
+</body>
+</html>
