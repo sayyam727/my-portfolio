@@ -10,6 +10,21 @@
 ## About the Project
 A multi-page personal portfolio website that introduces me, shows my skills and projects, and lets visitors contact me through a validated contact form. The project is built step by step over the internship weeks.
 
+## Week 4 Updates
+- **Projects management section** (`projects.html` + `script.js`):
+  - 4 project cards, each with a title, image, short description and technologies used
+  - all project data is stored in a JavaScript array of objects and the cards are created with JavaScript
+  - "View Details" button on every card opens a popup with the full description, key features, technologies and links
+  - popup closes with the X button, by clicking outside it, or with the Escape key
+  - filter buttons (All / HTML & CSS / JavaScript) to show projects by category
+  - project images are saved in the `images` folder
+- **Black & white theme** – the whole website now uses a black and white design (dark background, white text and white highlights). Project images are shown in black and white too.
+- **3D animation** – the home page has a rotating 3D shape (icosahedron) with orbiting particles, drawn with JavaScript on a canvas using 3D rotation and perspective projection. It follows the mouse.
+- **3D tilt effect** – cards tilt in 3D when you move the mouse over them
+- **Animations** – moving grid background, hero text slides in, blinking cursor, animated menu underline, light running across the skill bars, cards fade in while scrolling, popup opens with a 3D flip
+- **Responsive** – project cards show in 2 columns on desktop and 1 column on mobile, and the popup fits small screens
+- Animations turn off automatically for users who choose "reduce motion" in their device settings
+
 ## Week 3 Updates
 - **Separate pages** – the website is now split into 5 pages: Home, About, Skills, Projects and Contact. Clicking a menu item opens that page, and the current page is highlighted in the navbar.
 - **Home page** – hero section plus "Explore My Portfolio" cards that link to every page
@@ -59,10 +74,11 @@ portfolio/
 ├── index.html      # Home page
 ├── about.html      # About Me page
 ├── skills.html     # Skills page
-├── projects.html   # Projects page
+├── projects.html   # Projects page with details popup
 ├── contact.html    # Contact page with form
 ├── style.css       # Styling and responsive design
-├── script.js       # Mobile menu and form validation
+├── script.js       # Menu, form validation, 3D animation, projects
+├── images/         # Project images
 └── README.md       # Project info
 ```
 
