@@ -37,60 +37,44 @@
   <section class="page-banner">
     <div class="container">
       <h1>My Projects</h1>
-      <p>Some of the work I have built while learning.</p>
+      <p>Click on any project to see its full details.</p>
     </div>
   </section>
 
   <!-- Projects -->
   <section class="section">
     <div class="container">
-      <div class="projects-grid">
-        <div class="project-card">
-          <div class="project-thumb thumb-1">Portfolio</div>
-          <div class="project-body">
-            <h3>Personal Portfolio Website</h3>
-            <p>
-              This website! A responsive, multi-page portfolio built with HTML, CSS and JavaScript,
-              with a validated contact form.
-            </p>
-            <div class="tags">
-              <span>HTML</span><span>CSS</span><span>JavaScript</span>
-            </div>
-            <div class="project-links">
-              <a href="https://sayyam727.github.io/portfolio/" target="_blank">Live Demo</a>
-              <a href="https://github.com/sayyam727/portfolio" target="_blank">Source Code</a>
-            </div>
-          </div>
-        </div>
-        <div class="project-card">
-          <div class="project-thumb thumb-2">Calculator</div>
-          <div class="project-body">
-            <h3>Simple Calculator</h3>
-            <p>
-              A basic calculator web app that performs addition, subtraction,
-              multiplication and division with a clean design.
-            </p>
-            <div class="tags">
-              <span>HTML</span><span>CSS</span><span>JavaScript</span>
-            </div>
-          </div>
-        </div>
-        <div class="project-card">
-          <div class="project-thumb thumb-3">To-Do</div>
-          <div class="project-body">
-            <h3>To-Do List App</h3>
-            <p>
-              A small task list where users can add and remove daily tasks.
-              Helps to stay organized and productive.
-            </p>
-            <div class="tags">
-              <span>HTML</span><span>CSS</span><span>JavaScript</span>
-            </div>
-          </div>
-        </div>
+
+      <!-- Filter buttons -->
+      <div class="filter-bar" id="filterBar">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="html-css">HTML &amp; CSS</button>
+        <button class="filter-btn" data-filter="javascript">JavaScript</button>
       </div>
+
+      <!-- Project cards are created by JavaScript (script.js) -->
+      <div class="projects-grid" id="projectsGrid"></div>
+      <p class="no-projects" id="noProjects" hidden>No projects found in this category.</p>
     </div>
   </section>
+
+  <!-- Project details popup (modal) -->
+  <div class="modal-overlay" id="projectModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Close details">&times;</button>
+      <img class="modal-image" id="modalImage" src="" alt="">
+      <div class="modal-body">
+        <span class="modal-status" id="modalStatus"></span>
+        <h2 id="modalTitle"></h2>
+        <p id="modalDescription"></p>
+        <h3>Key Features</h3>
+        <ul id="modalFeatures"></ul>
+        <h3>Technologies Used</h3>
+        <div class="tags" id="modalTech"></div>
+        <div class="modal-links" id="modalLinks"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Footer -->
   <footer class="footer">
