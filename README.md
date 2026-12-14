@@ -22,9 +22,9 @@ A multi-page personal portfolio website that introduces me, shows my skills and 
   - `calculator.html` – calculator with keyboard support, percent, delete and divide-by-zero message (no `eval()`)
   - `todo.html` – to-do list with add, complete, delete, filters, task counter and local storage
   - `landing.html` – cafe landing page made only with HTML and CSS, with a CSS coffee cup and steam animation
-- **New design** – warm dark editorial theme: very large split name in the hero, small uppercase text, pill-shaped buttons and twinkling stars
-- **3D object** – a floating 3D jar and glass card in the hero, drawn with JavaScript on a canvas. The code builds the 3D shapes from small faces, rotates them, adds light and shadow, and sorts the faces so the closest ones are drawn last
-- **Motion** – the name slides up on load, moves with the mouse and splits apart while scrolling; the 3D object floats and turns towards the mouse; cards tilt in 3D, fade in while scrolling and the popup opens with a 3D flip
+- **New design** – black & white editorial theme: very large split name in the hero (second word in outline), small uppercase text, pill-shaped buttons, a moving grid and twinkling stars
+- **3D animation** – a glowing 3D wireframe in the hero, drawn with JavaScript on a canvas: an outer and an inner icosahedron turning in opposite directions, three rings of dots and a shell of particles joined like a constellation. It uses 3D rotation, perspective projection and additive light for the glow
+- **Motion** – the name slides up on load, moves with the mouse and splits apart while scrolling; the 3D shape follows the mouse, breathes, and spins fast when you click; cards tilt in 3D, glow, fade in while scrolling and the popup opens with a 3D flip
 - **Responsive** – everything stacks nicely on mobile, and animations turn off for users who choose "reduce motion"
 
 ## Week 3 Updates
