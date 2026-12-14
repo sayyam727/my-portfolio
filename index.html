@@ -33,31 +33,34 @@
     </div>
   </header>
 
-  <!-- Hero / Introduction -->
-  <section class="hero hero-animated">
-    <div class="container hero-content">
-      <div class="hero-text">
-        <p class="greeting">Hello, I'm</p>
-        <h1>Sayyam Ali</h1>
-        <h2>Software Engineering Student &amp; Web Developer</h2>
-        <p class="intro">
-          I am a BSSE student who enjoys building clean, simple and useful websites.
-          I am currently learning web development with HTML, CSS and JavaScript,
-          and I love turning ideas into real projects.
-        </p>
-        <div class="hero-buttons">
-          <a href="projects.html" class="btn btn-primary">View My Work</a>
-          <a href="contact.html" class="btn btn-outline">Contact Me</a>
-        </div>
-      </div>
-      <div class="hero-image">
-        <!-- 3D animated shape drawn with JavaScript on a canvas -->
-        <div class="hero-3d" id="hero3d">
-          <canvas id="heroCanvas" aria-label="Rotating 3D shape animation"></canvas>
-          <div class="avatar avatar-3d">SA</div>
-        </div>
-      </div>
+  <!-- Hero / Introduction (big split name with a floating 3D object) -->
+  <section class="hx" id="hero">
+    <div class="hx-stars" id="heroStars" aria-hidden="true"></div>
+
+    <p class="hx-note hx-fade">
+      BSSE student at SZABIST Islamabad and web development intern at Codiora House.
+      <span class="hx-list">Working with:<br>HTML<br>CSS<br>JavaScript<br>Git &amp; GitHub</span>
+    </p>
+
+    <h1 class="hx-title">
+      <span class="hx-word hx-word-1"><span>SAYYAM</span></span>
+      <span class="hx-word hx-word-2"><span>ALI</span></span>
+    </h1>
+
+    <!-- 3D object drawn with JavaScript on a canvas -->
+    <div class="hero-3d" id="hero3d">
+      <canvas id="heroCanvas" aria-label="Floating 3D object animation"></canvas>
     </div>
+
+    <p class="hx-left hx-fade">Software engineering student<br>&amp; web developer.</p>
+
+    <div class="hx-actions hx-fade">
+      <a href="projects.html" class="pill pill-fill">View My Work</a>
+      <a href="contact.html" class="pill">Contact Me</a>
+    </div>
+
+    <p class="hx-bottom hx-fade">Portfolio 2026 &nbsp;&times;&nbsp; Codiora House</p>
+    <p class="hx-scroll hx-fade">Scroll</p>
   </section>
 
   <!-- Quick links to other pages -->
