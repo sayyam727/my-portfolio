@@ -230,50 +230,65 @@ function addTiltEffect(card) {
 }
 document.querySelectorAll(".explore-card, .skill-card, .info-box").forEach(addTiltEffect);
 
-// ===== 3. Rotating 3D shape in the hero (home page only) =====
+// ===== 3. Floating 3D object in the hero (home page only) =====
 const heroCanvas = document.getElementById("heroCanvas");
 
 if (heroCanvas) {
   const ctx = heroCanvas.getContext("2d");
+  const hero = document.getElementById("hero");
   const heroBox = document.getElementById("hero3d");
-  heroBox.classList.add("canvas-ready");
 
-  // Icosahedron (20-sided 3D shape) points, made with the golden ratio
-  const g = (1 + Math.sqrt(5)) / 2;
-  const points = [
-    [-1, g, 0], [1, g, 0], [-1, -g, 0], [1, -g, 0],
-    [0, -1, g], [0, 1, g], [0, -1, -g], [0, 1, -g],
-    [g, 0, -1], [g, 0, 1], [-g, 0, -1], [-g, 0, 1]
-  ];
+  // --- Twinkling stars in the background ---
+  const starBox = document.getElementById("heroStars");
+  for (let i = 0; i < 45; i++) {
+    const star = document.createElement("span");
+    star.className = "star";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.top = Math.random() * 100 + "%";
+    star.style.animationDelay = Math.random() * 3 + "s";
+    starBox.appendChild(star);
+  }
 
-  // Two points are joined by a line when they are exactly 2 units apart
-  const edges = [];
-  for (let i = 0; i < points.length; i++) {
-    for (let j = i + 1; j < points.length; j++) {
-      const dx = points[i][0] - points[j][0];
-      const dy = points[i][1] - points[j][1];
-      const dz = points[i][2] - points[j][2];
-      if (Math.abs(Math.sqrt(dx * dx + dy * dy + dz * dz) - 2) < 0.01) {
-        edges.push([i, j]);
+  // --- Build a 3D shape (a "superellipsoid") out of small four-sided faces ---
+  // roundness: small numbers give flat sides with soft rounded edges
+  function makeShape(sizeX, sizeY, sizeZ, roundTop, roundSide, rows, cols) {
+    function curve(angle, power, useSin) {
+      const value = useSin ? Math.sin(angle) : Math.cos(angle);
+      return Math.sign(value) * Math.pow(Math.abs(value), power);
+    }
+    const grid = [];
+    for (let i = 0; i <= rows; i++) {
+      const u = -Math.PI / 2 + (Math.PI * i) / rows;
+      const row = [];
+      for (let j = 0; j <= cols; j++) {
+        const v = -Math.PI + (2 * Math.PI * j) / cols;
+        row.push([
+          sizeX * curve(u, roundTop, false) * curve(v, roundSide, false),
+          sizeY * curve(u, roundTop, true),
+          sizeZ * curve(u, roundTop, false) * curve(v, roundSide, true)
+        ]);
+      }
+      grid.push(row);
+    }
+    const faces = [];
+    for (let i = 0; i < rows; i++) {
+      for (let j = 0; j < cols; j++) {
+        faces.push({ corners: [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]], row: i });
       }
     }
+    return faces;
   }
 
-  // Small particles that orbit around the shape
-  const particles = [];
-  for (let i = 0; i < 70; i++) {
-    particles.push({
-      angle: Math.random() * Math.PI * 2,
-      radius: 2.6 + Math.random() * 0.9,
-      height: (Math.random() - 0.5) * 1.6,
-      speed: 0.003 + Math.random() * 0.006
-    });
-  }
+  // A soft cream "jar" in front and a dark glass card behind it
+  const jar = makeShape(0.95, 0.8, 0.95, 0.22, 1, 40, 64);
+  const card = makeShape(0.75, 1.35, 0.1, 0.12, 0.12, 14, 24);
 
   let width = 0;
   let height = 0;
   let mouseX = 0;
   let mouseY = 0;
+  let smoothX = 0;
+  let smoothY = 0;
 
   function resizeCanvas() {
     const ratio = window.devicePixelRatio || 1;
@@ -286,107 +301,138 @@ if (heroCanvas) {
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
 
-  // Move the shape slightly towards the mouse
-  heroBox.addEventListener("mousemove", function (event) {
-    const box = heroBox.getBoundingClientRect();
+  // Mouse position over the hero, from -0.5 to 0.5
+  hero.addEventListener("mousemove", function (event) {
+    const box = hero.getBoundingClientRect();
     mouseX = (event.clientX - box.left) / box.width - 0.5;
     mouseY = (event.clientY - box.top) / box.height - 0.5;
   });
-  heroBox.addEventListener("mouseleave", function () {
+  hero.addEventListener("mouseleave", function () {
     mouseX = 0;
     mouseY = 0;
   });
 
-  // Rotate a 3D point around the X and Y axes
-  function rotate(p, angleX, angleY) {
-    const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
-    const x1 = p[0] * cosY - p[2] * sinY;
-    const z1 = p[0] * sinY + p[2] * cosY;
-    const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
-    const y2 = p[1] * cosX - z1 * sinX;
-    const z2 = p[1] * sinX + z1 * cosX;
-    return [x1, y2, z2];
+  // Rotate a point around the X, Y and Z axes
+  function rotate(p, ax, ay, az) {
+    let x = p[0], y = p[1], z = p[2];
+    let t;
+    t = x * Math.cos(az) - y * Math.sin(az); y = x * Math.sin(az) + y * Math.cos(az); x = t;
+    t = x * Math.cos(ay) - z * Math.sin(ay); z = x * Math.sin(ay) + z * Math.cos(ay); x = t;
+    t = y * Math.cos(ax) - z * Math.sin(ax); z = y * Math.sin(ax) + z * Math.cos(ax); y = t;
+    return [x, y, z];
   }
 
-  // Turn a 3D point into a 2D screen point (perspective projection)
+  // Perspective: points further away look smaller
   function project(p, scale) {
-    const distance = 6;
-    const factor = distance / (distance + p[2]);
-    return {
-      x: width / 2 + p[0] * scale * factor,
-      y: height / 2 + p[1] * scale * factor,
-      depth: p[2]
-    };
+    const factor = 5 / (5 + p[2]);
+    return [width / 2 + p[0] * scale * factor, height / 2 + p[1] * scale * factor];
+  }
+
+  // Light comes from the top left, in front of the object
+  const light = [-0.45, -0.65, -0.6];
+  const lightLength = Math.hypot(light[0], light[1], light[2]);
+  light[0] /= lightLength; light[1] /= lightLength; light[2] /= lightLength;
+
+  // Turn one shape into faces ready to draw
+  function prepare(shape, ax, ay, az, offset, scale, color, shine, list) {
+    shape.forEach(function (face) {
+      const p = face.corners.map(function (c) {
+        const r = rotate(c, ax, ay, az);
+        return [r[0] + offset[0], r[1] + offset[1], r[2] + offset[2]];
+      });
+      // Face direction (normal) from two edges
+      const e1 = [p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]];
+      const e2 = [p[3][0] - p[1][0], p[3][1] - p[1][1], p[3][2] - p[1][2]];
+      let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      const len = Math.hypot(n[0], n[1], n[2]) || 1;
+      n = [n[0] / len, n[1] / len, n[2] / len];
+      const center = [
+        (p[0][0] + p[2][0]) / 2, (p[0][1] + p[2][1]) / 2, (p[0][2] + p[2][2]) / 2
+      ];
+      // Skip faces that point away from the camera
+      const toCamera = [-center[0], -center[1], -5 - center[2]];
+      if (n[0] * toCamera[0] + n[1] * toCamera[1] + n[2] * toCamera[2] <= 0) {
+        return;
+      }
+      const diffuse = Math.max(0, n[0] * light[0] + n[1] * light[1] + n[2] * light[2]);
+      const rim = Math.pow(1 - Math.abs(n[2]), 3) * 0.25;
+      let brightness = 0.28 + diffuse * 0.72 + rim;
+      // A thin groove line around the jar
+      if (color === "jar" && (face.row === 14 || face.row === 25)) {
+        brightness *= 0.86;
+      }
+      let r, g, b;
+      if (color === "jar") {
+        r = 236 * brightness; g = 229 * brightness; b = 216 * brightness;
+      } else {
+        const spec = Math.pow(diffuse, 18) * shine;
+        r = 20 + 40 * brightness + 200 * spec;
+        g = 36 + 46 * brightness + 200 * spec;
+        b = 32 + 40 * brightness + 200 * spec;
+      }
+      list.push({
+        points: p.map(function (q) { return project(q, scale); }),
+        depth: center[2],
+        fill: "rgb(" + Math.min(255, r | 0) + "," + Math.min(255, g | 0) + "," + Math.min(255, b | 0) + ")"
+      });
+    });
   }
 
   function draw(time) {
-    const angleY = time * 0.0004 + mouseX * 1.2;
-    const angleX = time * 0.00025 + mouseY * 1.2;
-    const scale = Math.min(width, height) * 0.22;
+    smoothX += (mouseX - smoothX) * 0.05;
+    smoothY += (mouseY - smoothY) * 0.05;
+    const t = time / 1000;
+    const scale = Math.min(width, height) * 0.27;
+    const floatY = Math.sin(t * 1.2) * 0.08;
 
     ctx.clearRect(0, 0, width, height);
 
-    // Soft glow behind the shape
-    const glow = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, scale * 2.4);
-    glow.addColorStop(0, "rgba(255, 255, 255, 0.12)");
-    glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, width, height);
+    // Soft shadow under the object
+    const shadow = ctx.createRadialGradient(width / 2, height * 0.86, 0, width / 2, height * 0.86, scale * 1.3);
+    shadow.addColorStop(0, "rgba(0, 0, 0," + (0.45 - floatY) + ")");
+    shadow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = shadow;
+    ctx.beginPath();
+    ctx.ellipse(width / 2, height * 0.86, scale * 1.3, scale * 0.25, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    const projected = points.map(function (p) {
-      return project(rotate(p, angleX, angleY), scale);
-    });
+    const faces = [];
+    const baseX = 0.38 + smoothY * 0.6;
+    const baseY = t * 0.35 + smoothX * 1.4;
+    prepare(card, -0.2 + smoothY * 0.4, -0.5 + smoothX * 0.8 + Math.sin(t * 0.5) * 0.15, 0.32,
+      [0.35, -0.55 + floatY * 0.6, 0.9], scale, "card", 1, faces);
+    prepare(jar, baseX, baseY, 0.38, [-0.1, 0.35 + floatY, -0.1], scale, "jar", 0, faces);
 
-    // Lines of the shape (closer lines are brighter)
-    edges.forEach(function (edge) {
-      const a = projected[edge[0]];
-      const b = projected[edge[1]];
-      const depth = (a.depth + b.depth) / 2;
-      const alpha = 0.35 + (1 - (depth + g) / (2 * g)) * 0.65;
-      const line = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-      line.addColorStop(0, "rgba(255, 255, 255," + alpha + ")");
-      line.addColorStop(1, "rgba(140, 140, 140," + alpha + ")");
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 2;
+    // Painter's method: draw far faces first, near faces last
+    faces.sort(function (a, b) { return b.depth - a.depth; });
+    faces.forEach(function (f) {
+      ctx.fillStyle = f.fill;
+      ctx.strokeStyle = f.fill;
+      ctx.lineWidth = 0.8;
       ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-      ctx.stroke();
-    });
-
-    // Corner points
-    projected.forEach(function (p) {
-      const size = 3 + (1 - (p.depth + g) / (2 * g)) * 4;
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // Orbiting particles
-    particles.forEach(function (pt) {
-      if (!reduceMotion) {
-        pt.angle += pt.speed;
+      ctx.moveTo(f.points[0][0], f.points[0][1]);
+      for (let k = 1; k < 4; k++) {
+        ctx.lineTo(f.points[k][0], f.points[k][1]);
       }
-      const p3 = rotate(
-        [Math.cos(pt.angle) * pt.radius, pt.height, Math.sin(pt.angle) * pt.radius],
-        0.5 + mouseY * 0.5,
-        mouseX * 0.5
-      );
-      const p2 = project(p3, scale);
-      const alpha = 0.25 + (1 - (p3[2] + 3.5) / 7) * 0.6;
-      ctx.fillStyle = "rgba(255, 255, 255," + alpha + ")";
-      ctx.beginPath();
-      ctx.arc(p2.x, p2.y, 2.2, 0, Math.PI * 2);
+      ctx.closePath();
       ctx.fill();
+      ctx.stroke();
     });
   }
 
+  // Big name moves with the mouse and splits apart while scrolling
+  function updateHeroMotion() {
+    hero.style.setProperty("--mx", smoothX.toFixed(3));
+    hero.style.setProperty("--my", smoothY.toFixed(3));
+    hero.style.setProperty("--sy", Math.min(window.scrollY, 800));
+  }
+
   if (reduceMotion) {
-    draw(4000); // one still frame
+    draw(2000);
   } else {
     function loop(time) {
       draw(time);
+      updateHeroMotion();
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
@@ -404,17 +450,18 @@ if (projectsGrid) {
       title: "Personal Portfolio Website",
       image: "images/portfolio.svg",
       category: "javascript",
+      year: "2026",
       status: "Live",
-      shortDescription: "A responsive, multi-page portfolio with a 3D animated hero and a validated contact form.",
+      shortDescription: "This multi-page portfolio with a floating 3D object, a project gallery and a validated contact form.",
       description:
-        "This is the website you are looking at right now. I have been building it step by step during my " +
+        "The website you are looking at right now. I have been building it step by step during my " +
         "Codiora House internship. It started as a single HTML page and now has five pages, a mobile menu, " +
-        "a validated contact form, a 3D animation and this projects section.",
+        "a validated contact form, a 3D object drawn with JavaScript and this projects section.",
       features: [
         "Five separate pages with a responsive navbar",
-        "Rotating 3D shape made with JavaScript and canvas",
+        "3D object with lighting, drawn with JavaScript on a canvas",
         "Contact form with JavaScript validation",
-        "Project cards with a details popup",
+        "Project cards with a details popup and filters",
         "Works on mobile, tablet and desktop"
       ],
       tech: ["HTML", "CSS", "JavaScript"],
@@ -423,62 +470,68 @@ if (projectsGrid) {
     },
     {
       id: 2,
-      title: "Simple Calculator",
+      title: "Calculator App",
       image: "images/calculator.svg",
       category: "javascript",
-      status: "Practice project",
-      shortDescription: "A calculator that adds, subtracts, multiplies and divides with a clean design.",
+      year: "2026",
+      status: "Live",
+      shortDescription: "A working calculator with keyboard support, percentages and safe maths without eval().",
       description:
-        "A basic calculator web app. Users click the number and operator buttons and see the result " +
-        "on the display. It helped me practise JavaScript functions, events and working with numbers.",
+        "A calculator that adds, subtracts, multiplies and divides. It shows the last calculation above the result, " +
+        "works with the mouse or the keyboard and shows a clear message when you try to divide by zero.",
       features: [
-        "Addition, subtraction, multiplication and division",
-        "Clear and decimal point buttons",
-        "Large, easy-to-read display",
-        "Button grid made with CSS Grid"
+        "Addition, subtraction, multiplication, division and percent",
+        "Keyboard support: numbers, + - * /, Enter, Backspace and Escape",
+        "Shows the previous calculation on the display",
+        "Fixes floating point errors (0.1 + 0.2 = 0.3)",
+        "Calculations done with functions, not eval()"
       ],
       tech: ["HTML", "CSS", "JavaScript"],
-      liveLink: "",
-      codeLink: ""
+      liveLink: "projects/calculator.html",
+      codeLink: "https://github.com/sayyam727/portfolio/blob/main/projects/calculator.html"
     },
     {
       id: 3,
       title: "To-Do List App",
       image: "images/todo.svg",
       category: "javascript",
-      status: "Practice project",
-      shortDescription: "A simple task list where users can add, complete and remove daily tasks.",
+      year: "2026",
+      status: "Live",
+      shortDescription: "A task manager that saves your tasks in the browser, with filters and a task counter.",
       description:
-        "A small productivity app for daily tasks. Users can type a task, add it to the list, " +
-        "tick it when it is done and delete it. It helped me learn how to change the page with the DOM.",
+        "A to-do app for daily tasks. You can add a task, tick it when it is done, delete it and filter the list. " +
+        "Tasks are saved in local storage, so they are still there after you refresh the page.",
       features: [
-        "Add new tasks with one click",
-        "Mark tasks as completed",
-        "Delete tasks you no longer need",
-        "Clean card layout"
+        "Add, complete and delete tasks",
+        "Filters: All, Active and Completed",
+        "Counter of tasks left and a Clear completed button",
+        "Tasks saved in the browser with local storage",
+        "Input validation for empty or very short tasks"
       ],
-      tech: ["HTML", "CSS", "JavaScript"],
-      liveLink: "",
-      codeLink: ""
+      tech: ["HTML", "CSS", "JavaScript", "Local Storage"],
+      liveLink: "projects/todo.html",
+      codeLink: "https://github.com/sayyam727/portfolio/blob/main/projects/todo.html"
     },
     {
       id: 4,
-      title: "First Landing Page",
+      title: "Cafe Landing Page",
       image: "images/landing.svg",
       category: "html-css",
-      status: "Practice project",
-      shortDescription: "My first web page, built only with HTML and CSS to practise layout and colours.",
+      year: "2026",
+      status: "Live",
+      shortDescription: "A landing page for a made-up cafe, built only with HTML and CSS, with a coffee cup drawn in CSS.",
       description:
-        "A simple landing page I made while learning the basics. It has a header, a hero area, " +
-        "feature boxes and a footer. I used it to practise Flexbox, spacing and colours.",
+        "A one-page website for a sample cafe called Mocha Lane. It has a hero section, features, a menu with prices " +
+        "and a call to action. The coffee cup and steam animation are made only with CSS shapes.",
       features: [
-        "Header, hero, features and footer sections",
-        "Layout made with Flexbox",
-        "Custom colours and Google Font"
+        "Hero, features, menu and call to action sections",
+        "Coffee cup illustration made with CSS shapes",
+        "Steam animation with CSS keyframes",
+        "Responsive layout with Flexbox and Grid"
       ],
       tech: ["HTML", "CSS"],
-      liveLink: "",
-      codeLink: ""
+      liveLink: "projects/landing.html",
+      codeLink: "https://github.com/sayyam727/portfolio/blob/main/projects/landing.html"
     }
   ];
 
@@ -494,10 +547,14 @@ if (projectsGrid) {
     card.innerHTML =
       '<div class="project-image"><img src="' + project.image + '" alt="' + project.title + ' preview"></div>' +
       '<div class="project-body">' +
+      '<div class="project-meta"><span>' + project.year + "</span><span>" + project.status + "</span></div>" +
       "<h3>" + project.title + "</h3>" +
       "<p>" + project.shortDescription + "</p>" +
       '<div class="tags">' + project.tech.map(function (t) { return "<span>" + t + "</span>"; }).join("") + "</div>" +
+      '<div class="project-actions">' +
       '<button class="btn btn-primary btn-details" data-id="' + project.id + '">View Details</button>' +
+      '<a class="btn btn-outline" href="' + project.liveLink + '" target="_blank">Live Demo</a>' +
+      "</div>" +
       "</div>";
     addTiltEffect(card);
     return card;
