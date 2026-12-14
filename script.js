@@ -495,11 +495,12 @@ if (projectsGrid) {
         "Glowing 3D wireframe animation drawn with JavaScript on a canvas",
         "Contact form with JavaScript validation",
         "Project cards with a details popup and filters",
+        "Feedback page with star ratings saved in local storage",
         "Works on mobile, tablet and desktop"
       ],
       tech: ["HTML", "CSS", "JavaScript"],
-      liveLink: "https://sayyam727.github.io/portfolio/",
-      codeLink: "https://github.com/sayyam727/portfolio"
+      liveLink: "https://sayyam727.github.io/my-portfolio/",
+      codeLink: "https://github.com/sayyam727/my-portfolio"
     },
     {
       id: 2,
@@ -521,7 +522,7 @@ if (projectsGrid) {
       ],
       tech: ["HTML", "CSS", "JavaScript"],
       liveLink: "projects/calculator.html",
-      codeLink: "https://github.com/sayyam727/portfolio/blob/main/projects/calculator.html"
+      codeLink: "https://github.com/sayyam727/my-portfolio/blob/main/projects/calculator.html"
     },
     {
       id: 3,
@@ -543,7 +544,7 @@ if (projectsGrid) {
       ],
       tech: ["HTML", "CSS", "JavaScript", "Local Storage"],
       liveLink: "projects/todo.html",
-      codeLink: "https://github.com/sayyam727/portfolio/blob/main/projects/todo.html"
+      codeLink: "https://github.com/sayyam727/my-portfolio/blob/main/projects/todo.html"
     },
     {
       id: 4,
@@ -564,7 +565,7 @@ if (projectsGrid) {
       ],
       tech: ["HTML", "CSS"],
       liveLink: "projects/landing.html",
-      codeLink: "https://github.com/sayyam727/portfolio/blob/main/projects/landing.html"
+      codeLink: "https://github.com/sayyam727/my-portfolio/blob/main/projects/landing.html"
     }
   ];
 
@@ -684,4 +685,327 @@ if (projectsGrid) {
   });
 
   showProjects("all");
+}
+
+// =====================================================
+// WEEK 5: Website feedback system (feedback page only)
+// =====================================================
+const feedbackForm = document.getElementById("feedbackForm");
+
+if (feedbackForm) {
+  const STORAGE_KEY = "sayyam-portfolio-feedback";
+  const ratingWords = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
+
+  const nameInput = document.getElementById("fbName");
+  const commentInput = document.getElementById("fbComment");
+  const starInput = document.getElementById("starInput");
+  const starText = document.getElementById("starText");
+  const countBox = document.getElementById("fbCount");
+  const successBox = document.getElementById("fbSuccess");
+  const grid = document.getElementById("fbGrid");
+  const emptyBox = document.getElementById("fbEmpty");
+  const sortSelect = document.getElementById("fbSort");
+  const toast = document.getElementById("fbToast");
+  let lastDeleted = null;
+  let toastTimer = null;
+
+  // Example reviews shown on the first visit
+  const sampleFeedback = [
+    { id: 3, name: "Ahmed Raza", rating: 5, comment: "Clean design and the 3D animation on the home page looks great. The projects are easy to try.", date: "2026-12-10", sample: true },
+    { id: 2, name: "Fatima Khan", rating: 4, comment: "Nice portfolio! The calculator and to-do app work well. Maybe add a few more projects later.", date: "2026-12-08", sample: true },
+    { id: 1, name: "Hamza Sheikh", rating: 4, comment: "The website works smoothly on my phone and the contact form shows helpful error messages.", date: "2026-12-05", sample: true }
+  ];
+
+  // ---- Local storage ----
+  function loadFeedback() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (Array.isArray(saved)) {
+        return saved;
+      }
+    } catch (error) {
+      // If storage is blocked or broken, fall back to the samples
+    }
+    return sampleFeedback.slice();
+  }
+
+  function saveFeedback() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(feedbackList));
+    } catch (error) {
+      // Storage may be full or turned off; the page still works for this visit
+    }
+  }
+
+  let feedbackList = loadFeedback();
+  saveFeedback();
+
+  // ---- Small helpers ----
+  function starsText(rating) {
+    return "★".repeat(rating) + "☆".repeat(5 - rating);
+  }
+
+  function initials(name) {
+    return name.split(" ").filter(Boolean).slice(0, 2).map(function (part) {
+      return part[0].toUpperCase();
+    }).join("");
+  }
+
+  function formatDate(dateText) {
+    const date = new Date(dateText + "T00:00:00");
+    return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function todayText() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return now.getFullYear() + "-" + month + "-" + day;
+  }
+
+  function selectedRating() {
+    const checked = starInput.querySelector("input:checked");
+    return checked ? Number(checked.value) : 0;
+  }
+
+  // ---- Star rating input ----
+  function paintStars(value) {
+    starInput.querySelectorAll("label").forEach(function (label, index) {
+      label.classList.toggle("on", index < value);
+    });
+    starText.textContent = value ? value + " / 5 – " + ratingWords[value] : "Choose a rating";
+  }
+
+  starInput.querySelectorAll("label").forEach(function (label, index) {
+    label.addEventListener("mouseenter", function () { paintStars(index + 1); });
+  });
+  starInput.addEventListener("mouseleave", function () { paintStars(selectedRating()); });
+  starInput.addEventListener("change", function () {
+    paintStars(selectedRating());
+    clearError("fbRatingError", null);
+  });
+
+  // ---- Validation ----
+  function showError(boxId, field, message) {
+    document.getElementById(boxId).textContent = message;
+    if (field) {
+      field.classList.add("input-error");
+      field.classList.remove("input-success");
+    } else {
+      starInput.classList.add("star-error");
+    }
+  }
+
+  function clearError(boxId, field) {
+    document.getElementById(boxId).textContent = "";
+    if (field) {
+      field.classList.remove("input-error");
+      field.classList.add("input-success");
+    } else {
+      starInput.classList.remove("star-error");
+    }
+  }
+
+  function checkName() {
+    const value = nameInput.value.trim();
+    if (value === "") {
+      showError("fbNameError", nameInput, "Please enter your name.");
+      return false;
+    }
+    if (value.length < 3) {
+      showError("fbNameError", nameInput, "Name must be at least 3 characters.");
+      return false;
+    }
+    if (!/^[a-zA-Z\s.]+$/.test(value)) {
+      showError("fbNameError", nameInput, "Name can only contain letters, spaces and dots.");
+      return false;
+    }
+    clearError("fbNameError", nameInput);
+    return true;
+  }
+
+  function checkRating() {
+    if (selectedRating() === 0) {
+      showError("fbRatingError", null, "Please choose a rating from 1 to 5 stars.");
+      return false;
+    }
+    clearError("fbRatingError", null);
+    return true;
+  }
+
+  function checkComment() {
+    const value = commentInput.value.trim();
+    if (value === "") {
+      showError("fbCommentError", commentInput, "Please write a comment.");
+      return false;
+    }
+    if (value.length < 10) {
+      showError("fbCommentError", commentInput, "Comment must be at least 10 characters.");
+      return false;
+    }
+    clearError("fbCommentError", commentInput);
+    return true;
+  }
+
+  nameInput.addEventListener("blur", checkName);
+  commentInput.addEventListener("blur", checkComment);
+  commentInput.addEventListener("input", function () {
+    countBox.textContent = commentInput.value.length + " / 300";
+  });
+
+  // ---- Show the rating summary ----
+  function renderSummary() {
+    const total = feedbackList.length;
+    const sum = feedbackList.reduce(function (acc, item) { return acc + item.rating; }, 0);
+    const average = total ? sum / total : 0;
+
+    document.getElementById("fbAverage").textContent = average.toFixed(1);
+    document.getElementById("fbAverageStars").textContent = starsText(Math.round(average));
+    document.getElementById("fbTotal").textContent = total + (total === 1 ? " review" : " reviews");
+
+    let bars = "";
+    for (let stars = 5; stars >= 1; stars--) {
+      const count = feedbackList.filter(function (item) { return item.rating === stars; }).length;
+      const percent = total ? Math.round((count / total) * 100) : 0;
+      bars +=
+        '<div class="fb-bar-row"><span>' + stars + " ★</span>" +
+        '<div class="fb-bar"><div style="width:' + percent + '%"></div></div>' +
+        "<span>" + count + "</span></div>";
+    }
+    document.getElementById("fbBars").innerHTML = bars;
+  }
+
+  // ---- Show the feedback cards ----
+  function renderCards() {
+    const list = feedbackList.slice();
+    const sortBy = sortSelect.value;
+    list.sort(function (a, b) {
+      if (sortBy === "highest") return b.rating - a.rating || b.id - a.id;
+      if (sortBy === "lowest") return a.rating - b.rating || b.id - a.id;
+      return b.id - a.id; // newest first
+    });
+
+    grid.innerHTML = "";
+    list.forEach(function (item, index) {
+      const card = document.createElement("article");
+      card.className = "fb-card";
+      card.style.animationDelay = index * 0.06 + "s";
+
+      const head = document.createElement("div");
+      head.className = "fb-card-head";
+
+      const avatar = document.createElement("span");
+      avatar.className = "fb-avatar";
+      avatar.textContent = initials(item.name);
+
+      const who = document.createElement("div");
+      who.className = "fb-who";
+      const name = document.createElement("h3");
+      name.textContent = item.name; // textContent keeps visitor text safe
+      const date = document.createElement("span");
+      date.textContent = formatDate(item.date) + (item.sample ? " · Sample" : "");
+      who.append(name, date);
+
+      const remove = document.createElement("button");
+      remove.className = "fb-delete";
+      remove.type = "button";
+      remove.innerHTML = "&times;";
+      remove.setAttribute("aria-label", "Delete feedback from " + item.name);
+      remove.addEventListener("click", function () { deleteFeedback(item.id); });
+
+      head.append(avatar, who, remove);
+
+      const stars = document.createElement("p");
+      stars.className = "fb-card-stars";
+      stars.textContent = starsText(item.rating);
+      stars.setAttribute("aria-label", item.rating + " out of 5 stars");
+
+      const comment = document.createElement("p");
+      comment.className = "fb-comment";
+      comment.textContent = item.comment;
+
+      card.append(head, stars, comment);
+      grid.appendChild(card);
+    });
+
+    emptyBox.hidden = feedbackList.length > 0;
+    sortSelect.parentElement.hidden = feedbackList.length < 2;
+  }
+
+  function render() {
+    renderSummary();
+    renderCards();
+  }
+
+  // ---- Delete with an "Undo" option ----
+  function deleteFeedback(id) {
+    const index = feedbackList.findIndex(function (item) { return item.id === id; });
+    if (index === -1) return;
+    lastDeleted = { item: feedbackList[index], index: index };
+    feedbackList.splice(index, 1);
+    saveFeedback();
+    render();
+
+    document.getElementById("fbToastText").textContent = "Feedback from " + lastDeleted.item.name + " deleted.";
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.hidden = true; }, 5000);
+  }
+
+  document.getElementById("fbUndo").addEventListener("click", function () {
+    if (lastDeleted) {
+      feedbackList.splice(lastDeleted.index, 0, lastDeleted.item);
+      lastDeleted = null;
+      saveFeedback();
+      render();
+    }
+    toast.hidden = true;
+  });
+
+  document.getElementById("fbRestore").addEventListener("click", function () {
+    feedbackList = sampleFeedback.slice();
+    saveFeedback();
+    render();
+  });
+
+  sortSelect.addEventListener("change", renderCards);
+
+  // ---- Submit a new feedback ----
+  feedbackForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    successBox.textContent = "";
+
+    const nameOk = checkName();
+    const ratingOk = checkRating();
+    const commentOk = checkComment();
+
+    if (!nameOk || !ratingOk || !commentOk) {
+      const firstError = feedbackForm.querySelector(".input-error") || (ratingOk ? null : starInput.querySelector("input"));
+      if (firstError) firstError.focus();
+      return;
+    }
+
+    feedbackList.push({
+      id: Date.now(),
+      name: nameInput.value.trim(),
+      rating: selectedRating(),
+      comment: commentInput.value.trim(),
+      date: todayText(),
+      sample: false
+    });
+    saveFeedback();
+
+    sortSelect.value = "newest";
+    render();
+
+    successBox.textContent = "Thank you, " + nameInput.value.trim().split(" ")[0] + "! Your feedback has been added.";
+    feedbackForm.reset();
+    paintStars(0);
+    countBox.textContent = "0 / 300";
+    [nameInput, commentInput].forEach(function (field) { field.classList.remove("input-success"); });
+
+    grid.firstElementChild.classList.add("fb-new");
+  });
+
+  render();
 }
