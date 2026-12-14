@@ -5,10 +5,25 @@
 **Domain:** Web Development (Subcategory A – HTML, CSS & JavaScript)
 **Level:** Beginner – Task 1
 
-🔗 **Live Website:** https://sayyam727.github.io/portfolio/
+🔗 **Live Website:** https://sayyam727.github.io/my-portfolio/
 
 ## About the Project
 A multi-page personal portfolio website that introduces me, shows my skills and projects, and lets visitors contact me through a validated contact form. The project is built step by step over the internship weeks.
+
+## Week 5 Updates
+- **Website feedback system** (`feedback.html` + `script.js`):
+  - feedback form with **name**, **star rating (1–5)** and **comment**
+  - JavaScript validation: name (3+ letters), rating must be chosen, comment (10–300 characters) with a live character counter
+  - feedback is saved in the browser with **local storage**, so it stays after a page refresh
+  - three sample reviews are added on the first visit (marked "Sample")
+  - every feedback is shown as a **card** with initials, date, stars and comment
+  - **delete** button on every card, with an **Undo** message for 5 seconds
+  - rating summary with the average score and a bar for each star level
+  - sort cards by newest, highest or lowest rating
+  - "Restore sample feedback" button when the list is empty
+- **Responsive** – form and summary sit side by side on desktop and stack on mobile; cards show in 3, 2 or 1 columns
+- New **Feedback** link added to the menu on every page
+- Repository renamed from `portfolio` to **`my-portfolio`**
 
 ## Week 4 Updates
 - **Projects management section** (`projects.html` + `script.js`):
@@ -77,6 +92,7 @@ portfolio/
 ├── about.html      # About Me page
 ├── skills.html     # Skills page
 ├── projects.html   # Projects page with details popup
+├── feedback.html   # Feedback page with ratings and cards
 ├── contact.html    # Contact page with form
 ├── style.css       # Styling and responsive design
 ├── script.js       # Menu, form validation, 3D animation, projects
