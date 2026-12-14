@@ -15,15 +15,17 @@ A multi-page personal portfolio website that introduces me, shows my skills and 
   - 4 project cards, each with a title, image, short description and technologies used
   - all project data is stored in a JavaScript array of objects and the cards are created with JavaScript
   - "View Details" button on every card opens a popup with the full description, key features, technologies and links
+  - "Live Demo" button on every card opens the working project
   - popup closes with the X button, by clicking outside it, or with the Escape key
   - filter buttons (All / HTML & CSS / JavaScript) to show projects by category
-  - project images are saved in the `images` folder
-- **Black & white theme** – the whole website now uses a black and white design (dark background, white text and white highlights). Project images are shown in black and white too.
-- **3D animation** – the home page has a rotating 3D shape (icosahedron) with orbiting particles, drawn with JavaScript on a canvas using 3D rotation and perspective projection. It follows the mouse.
-- **3D tilt effect** – cards tilt in 3D when you move the mouse over them
-- **Animations** – moving grid background, hero text slides in, blinking cursor, animated menu underline, light running across the skill bars, cards fade in while scrolling, popup opens with a 3D flip
-- **Responsive** – project cards show in 2 columns on desktop and 1 column on mobile, and the popup fits small screens
-- Animations turn off automatically for users who choose "reduce motion" in their device settings
+- **Working projects** (in the `projects` folder):
+  - `calculator.html` – calculator with keyboard support, percent, delete and divide-by-zero message (no `eval()`)
+  - `todo.html` – to-do list with add, complete, delete, filters, task counter and local storage
+  - `landing.html` – cafe landing page made only with HTML and CSS, with a CSS coffee cup and steam animation
+- **New design** – warm dark editorial theme: very large split name in the hero, small uppercase text, pill-shaped buttons and twinkling stars
+- **3D object** – a floating 3D jar and glass card in the hero, drawn with JavaScript on a canvas. The code builds the 3D shapes from small faces, rotates them, adds light and shadow, and sorts the faces so the closest ones are drawn last
+- **Motion** – the name slides up on load, moves with the mouse and splits apart while scrolling; the 3D object floats and turns towards the mouse; cards tilt in 3D, fade in while scrolling and the popup opens with a 3D flip
+- **Responsive** – everything stacks nicely on mobile, and animations turn off for users who choose "reduce motion"
 
 ## Week 3 Updates
 - **Separate pages** – the website is now split into 5 pages: Home, About, Skills, Projects and Contact. Clicking a menu item opens that page, and the current page is highlighted in the navbar.
@@ -79,6 +81,7 @@ portfolio/
 ├── style.css       # Styling and responsive design
 ├── script.js       # Menu, form validation, 3D animation, projects
 ├── images/         # Project images
+├── projects/       # Calculator, To-Do and Landing page apps
 └── README.md       # Project info
 ```
 
