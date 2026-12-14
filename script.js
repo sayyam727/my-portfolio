@@ -230,17 +230,16 @@ function addTiltEffect(card) {
 }
 document.querySelectorAll(".explore-card, .skill-card, .info-box").forEach(addTiltEffect);
 
-// ===== 3. Floating 3D object in the hero (home page only) =====
+// ===== 3. Glowing 3D wireframe in the hero (home page only) =====
 const heroCanvas = document.getElementById("heroCanvas");
 
 if (heroCanvas) {
   const ctx = heroCanvas.getContext("2d");
   const hero = document.getElementById("hero");
-  const heroBox = document.getElementById("hero3d");
 
   // --- Twinkling stars in the background ---
   const starBox = document.getElementById("heroStars");
-  for (let i = 0; i < 45; i++) {
+  for (let i = 0; i < 55; i++) {
     const star = document.createElement("span");
     star.className = "star";
     star.style.left = Math.random() * 100 + "%";
@@ -249,39 +248,43 @@ if (heroCanvas) {
     starBox.appendChild(star);
   }
 
-  // --- Build a 3D shape (a "superellipsoid") out of small four-sided faces ---
-  // roundness: small numbers give flat sides with soft rounded edges
-  function makeShape(sizeX, sizeY, sizeZ, roundTop, roundSide, rows, cols) {
-    function curve(angle, power, useSin) {
-      const value = useSin ? Math.sin(angle) : Math.cos(angle);
-      return Math.sign(value) * Math.pow(Math.abs(value), power);
-    }
-    const grid = [];
-    for (let i = 0; i <= rows; i++) {
-      const u = -Math.PI / 2 + (Math.PI * i) / rows;
-      const row = [];
-      for (let j = 0; j <= cols; j++) {
-        const v = -Math.PI + (2 * Math.PI * j) / cols;
-        row.push([
-          sizeX * curve(u, roundTop, false) * curve(v, roundSide, false),
-          sizeY * curve(u, roundTop, true),
-          sizeZ * curve(u, roundTop, false) * curve(v, roundSide, true)
-        ]);
-      }
-      grid.push(row);
-    }
-    const faces = [];
-    for (let i = 0; i < rows; i++) {
-      for (let j = 0; j < cols; j++) {
-        faces.push({ corners: [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]], row: i });
+  // --- Icosahedron: 12 corner points made with the golden ratio ---
+  const g = (1 + Math.sqrt(5)) / 2;
+  const points = [
+    [-1, g, 0], [1, g, 0], [-1, -g, 0], [1, -g, 0],
+    [0, -1, g], [0, 1, g], [0, -1, -g], [0, 1, -g],
+    [g, 0, -1], [g, 0, 1], [-g, 0, -1], [-g, 0, 1]
+  ].map(function (p) {
+    const len = Math.hypot(p[0], p[1], p[2]);
+    return [p[0] / len, p[1] / len, p[2] / len]; // put every point on a sphere of size 1
+  });
+
+  // Join two points with a line when they are neighbours
+  const edges = [];
+  for (let i = 0; i < points.length; i++) {
+    for (let j = i + 1; j < points.length; j++) {
+      const d = Math.hypot(points[i][0] - points[j][0], points[i][1] - points[j][1], points[i][2] - points[j][2]);
+      if (d < 1.1) {
+        edges.push([i, j]);
       }
     }
-    return faces;
   }
 
-  // A soft cream "jar" in front and a dark glass card behind it
-  const jar = makeShape(0.95, 0.8, 0.95, 0.22, 1, 40, 64);
-  const card = makeShape(0.75, 1.35, 0.1, 0.12, 0.12, 14, 24);
+  // Particles on a big shell around the shape
+  const particles = [];
+  for (let i = 0; i < 110; i++) {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    const r = 1.7 + Math.random() * 0.5;
+    particles.push([r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta)]);
+  }
+
+  // Three tilted rings of dots
+  const rings = [
+    { radius: 1.45, tiltX: 1.2, tiltZ: 0.3, speed: 0.6, dots: 70 },
+    { radius: 1.6, tiltX: 0.4, tiltZ: -0.8, speed: -0.45, dots: 80 },
+    { radius: 1.3, tiltX: -0.9, tiltZ: 1.1, speed: 0.8, dots: 60 }
+  ];
 
   let width = 0;
   let height = 0;
@@ -289,6 +292,9 @@ if (heroCanvas) {
   let mouseY = 0;
   let smoothX = 0;
   let smoothY = 0;
+  let spin = 0;        // extra speed after a click
+  let angle = 0;       // total turning angle
+  let lastTime = 0;
 
   function resizeCanvas() {
     const ratio = window.devicePixelRatio || 1;
@@ -312,112 +318,139 @@ if (heroCanvas) {
     mouseY = 0;
   });
 
-  // Rotate a point around the X, Y and Z axes
-  function rotate(p, ax, ay, az) {
-    let x = p[0], y = p[1], z = p[2];
-    let t;
-    t = x * Math.cos(az) - y * Math.sin(az); y = x * Math.sin(az) + y * Math.cos(az); x = t;
-    t = x * Math.cos(ay) - z * Math.sin(ay); z = x * Math.sin(ay) + z * Math.cos(ay); x = t;
-    t = y * Math.cos(ax) - z * Math.sin(ax); z = y * Math.sin(ax) + z * Math.cos(ax); y = t;
-    return [x, y, z];
+  // Click (or tap) anywhere on the hero to make the shape spin fast
+  hero.addEventListener("click", function (event) {
+    if (!event.target.closest("a")) {
+      spin = 6;
+    }
+  });
+
+  // Rotate a point around the Y axis, then the X axis
+  function rotate(p, ax, ay) {
+    const x1 = p[0] * Math.cos(ay) - p[2] * Math.sin(ay);
+    const z1 = p[0] * Math.sin(ay) + p[2] * Math.cos(ay);
+    const y2 = p[1] * Math.cos(ax) - z1 * Math.sin(ax);
+    const z2 = p[1] * Math.sin(ax) + z1 * Math.cos(ax);
+    return [x1, y2, z2];
   }
 
-  // Perspective: points further away look smaller
+  // Perspective: further points look smaller
   function project(p, scale) {
-    const factor = 5 / (5 + p[2]);
-    return [width / 2 + p[0] * scale * factor, height / 2 + p[1] * scale * factor];
+    const factor = 4 / (4 + p[2]);
+    return { x: width / 2 + p[0] * scale * factor, y: height / 2 + p[1] * scale * factor, z: p[2], f: factor };
   }
 
-  // Light comes from the top left, in front of the object
-  const light = [-0.45, -0.65, -0.6];
-  const lightLength = Math.hypot(light[0], light[1], light[2]);
-  light[0] /= lightLength; light[1] /= lightLength; light[2] /= lightLength;
+  // How bright a point is: close points are bright, far points are dim
+  function light(z) {
+    return Math.max(0.12, Math.min(1, 0.6 - z * 0.45));
+  }
 
-  // Turn one shape into faces ready to draw
-  function prepare(shape, ax, ay, az, offset, scale, color, shine, list) {
-    shape.forEach(function (face) {
-      const p = face.corners.map(function (c) {
-        const r = rotate(c, ax, ay, az);
-        return [r[0] + offset[0], r[1] + offset[1], r[2] + offset[2]];
-      });
-      // Face direction (normal) from two edges
-      const e1 = [p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]];
-      const e2 = [p[3][0] - p[1][0], p[3][1] - p[1][1], p[3][2] - p[1][2]];
-      let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
-      const len = Math.hypot(n[0], n[1], n[2]) || 1;
-      n = [n[0] / len, n[1] / len, n[2] / len];
-      const center = [
-        (p[0][0] + p[2][0]) / 2, (p[0][1] + p[2][1]) / 2, (p[0][2] + p[2][2]) / 2
-      ];
-      // Skip faces that point away from the camera
-      const toCamera = [-center[0], -center[1], -5 - center[2]];
-      if (n[0] * toCamera[0] + n[1] * toCamera[1] + n[2] * toCamera[2] <= 0) {
-        return;
-      }
-      const diffuse = Math.max(0, n[0] * light[0] + n[1] * light[1] + n[2] * light[2]);
-      const rim = Math.pow(1 - Math.abs(n[2]), 3) * 0.25;
-      let brightness = 0.28 + diffuse * 0.72 + rim;
-      // A thin groove line around the jar
-      if (color === "jar" && (face.row === 14 || face.row === 25)) {
-        brightness *= 0.86;
-      }
-      let r, g, b;
-      if (color === "jar") {
-        r = 236 * brightness; g = 229 * brightness; b = 216 * brightness;
-      } else {
-        const spec = Math.pow(diffuse, 18) * shine;
-        r = 20 + 40 * brightness + 200 * spec;
-        g = 36 + 46 * brightness + 200 * spec;
-        b = 32 + 40 * brightness + 200 * spec;
-      }
-      list.push({
-        points: p.map(function (q) { return project(q, scale); }),
-        depth: center[2],
-        fill: "rgb(" + Math.min(255, r | 0) + "," + Math.min(255, g | 0) + "," + Math.min(255, b | 0) + ")"
-      });
-    });
+  function line(a, b, alpha, widthPx) {
+    ctx.strokeStyle = "rgba(255, 255, 255," + alpha + ")";
+    ctx.lineWidth = widthPx;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+
+  function glowDot(p, size, alpha) {
+    const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, size * 4);
+    glow.addColorStop(0, "rgba(255, 255, 255," + alpha + ")");
+    glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, size * 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255, 255, 255," + Math.min(1, alpha + 0.2) + ")";
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function draw(time) {
-    smoothX += (mouseX - smoothX) * 0.05;
-    smoothY += (mouseY - smoothY) * 0.05;
+    const dt = Math.min(0.05, (time - lastTime) / 1000 || 0);
+    lastTime = time;
+    smoothX += (mouseX - smoothX) * 0.06;
+    smoothY += (mouseY - smoothY) * 0.06;
+    spin *= 0.96;
+    angle += dt * (0.35 + spin);
+
     const t = time / 1000;
-    const scale = Math.min(width, height) * 0.27;
-    const floatY = Math.sin(t * 1.2) * 0.08;
+    const pulse = 1 + Math.sin(t * 2) * 0.03 + spin * 0.01;
+    const scale = Math.min(width, height) * 0.27 * pulse;
+    const ay = angle + smoothX * 1.6;
+    const ax = 0.35 + smoothY * 1.2;
 
     ctx.clearRect(0, 0, width, height);
+    ctx.globalCompositeOperation = "lighter"; // overlapping light adds up and glows
 
-    // Soft shadow under the object
-    const shadow = ctx.createRadialGradient(width / 2, height * 0.86, 0, width / 2, height * 0.86, scale * 1.3);
-    shadow.addColorStop(0, "rgba(0, 0, 0," + (0.45 - floatY) + ")");
-    shadow.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = shadow;
-    ctx.beginPath();
-    ctx.ellipse(width / 2, height * 0.86, scale * 1.3, scale * 0.25, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // Big soft glow in the middle
+    const core = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, scale * 1.4);
+    core.addColorStop(0, "rgba(255, 255, 255, 0.18)");
+    core.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = core;
+    ctx.fillRect(0, 0, width, height);
 
-    const faces = [];
-    const baseX = 0.38 + smoothY * 0.6;
-    const baseY = t * 0.35 + smoothX * 1.4;
-    prepare(card, -0.2 + smoothY * 0.4, -0.5 + smoothX * 0.8 + Math.sin(t * 0.5) * 0.15, 0.32,
-      [0.35, -0.55 + floatY * 0.6, 0.9], scale, "card", 1, faces);
-    prepare(jar, baseX, baseY, 0.38, [-0.1, 0.35 + floatY, -0.1], scale, "jar", 0, faces);
-
-    // Painter's method: draw far faces first, near faces last
-    faces.sort(function (a, b) { return b.depth - a.depth; });
-    faces.forEach(function (f) {
-      ctx.fillStyle = f.fill;
-      ctx.strokeStyle = f.fill;
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.moveTo(f.points[0][0], f.points[0][1]);
-      for (let k = 1; k < 4; k++) {
-        ctx.lineTo(f.points[k][0], f.points[k][1]);
+    // Rings of dots
+    rings.forEach(function (ring) {
+      for (let i = 0; i < ring.dots; i++) {
+        const a = (i / ring.dots) * Math.PI * 2 + t * ring.speed;
+        let p = [Math.cos(a) * ring.radius, 0, Math.sin(a) * ring.radius];
+        p = rotate(p, ring.tiltX, ring.tiltZ);
+        const q = project(rotate(p, ax, ay * 0.5), scale);
+        ctx.fillStyle = "rgba(255, 255, 255," + light(q.z) * 0.7 + ")";
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, 1.3 * q.f, 0, Math.PI * 2);
+        ctx.fill();
       }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
     });
+
+    // Outer and inner shapes (inner one turns the other way)
+    const outer = points.map(function (p) { return project(rotate(p, ax, ay), scale); });
+    const inner = points.map(function (p) {
+      return project(rotate([p[0] * 0.5, p[1] * 0.5, p[2] * 0.5], -ax * 1.3, -ay * 1.5), scale);
+    });
+
+    edges.forEach(function (e) {
+      const a = outer[e[0]], b = outer[e[1]];
+      line(a, b, light((a.z + b.z) / 2) * 0.9, 1.6);
+      const c = inner[e[0]], d = inner[e[1]];
+      line(c, d, light((c.z + d.z) / 2) * 0.6, 1);
+    });
+
+    // Lines from each outer corner to the matching inner corner
+    outer.forEach(function (p, i) {
+      line(p, inner[i], 0.12, 1);
+    });
+
+    outer.forEach(function (p) { glowDot(p, 2.6 * p.f, light(p.z) * 0.8); });
+    inner.forEach(function (p) { glowDot(p, 1.6 * p.f, light(p.z) * 0.5); });
+
+    // Particle shell, with thin lines between close particles (like stars in a constellation)
+    const shell = particles.map(function (p) { return project(rotate(p, ax * 0.7, -ay * 0.4 + t * 0.05), scale); });
+    for (let i = 0; i < shell.length; i++) {
+      for (let j = i + 1; j < shell.length; j++) {
+        const dx = shell[i].x - shell[j].x;
+        const dy = shell[i].y - shell[j].y;
+        const dist = dx * dx + dy * dy;
+        const limit = scale * scale * 0.12;
+        if (dist < limit) {
+          line(shell[i], shell[j], (1 - dist / limit) * 0.12, 0.7);
+        }
+      }
+    }
+    shell.forEach(function (p) {
+      ctx.fillStyle = "rgba(255, 255, 255," + light(p.z) * 0.8 + ")";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1.4 * p.f, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Bright core in the centre
+    glowDot({ x: width / 2, y: height / 2 }, 5 + spin, 0.9);
+
+    ctx.globalCompositeOperation = "source-over";
   }
 
   // Big name moves with the mouse and splits apart while scrolling
@@ -452,14 +485,14 @@ if (projectsGrid) {
       category: "javascript",
       year: "2026",
       status: "Live",
-      shortDescription: "This multi-page portfolio with a floating 3D object, a project gallery and a validated contact form.",
+      shortDescription: "This multi-page portfolio with a glowing 3D animation, a project gallery and a validated contact form.",
       description:
         "The website you are looking at right now. I have been building it step by step during my " +
         "Codiora House internship. It started as a single HTML page and now has five pages, a mobile menu, " +
-        "a validated contact form, a 3D object drawn with JavaScript and this projects section.",
+        "a validated contact form, a 3D animation drawn with JavaScript and this projects section.",
       features: [
         "Five separate pages with a responsive navbar",
-        "3D object with lighting, drawn with JavaScript on a canvas",
+        "Glowing 3D wireframe animation drawn with JavaScript on a canvas",
         "Contact form with JavaScript validation",
         "Project cards with a details popup and filters",
         "Works on mobile, tablet and desktop"
