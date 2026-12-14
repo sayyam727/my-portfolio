@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Share your feedback about Sayyam Ali's portfolio">
+  <title>Feedback | Sayyam Ali</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="logo">Sayyam<span>.</span></a>
+
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="feedback.html" class="active" aria-current="page">Feedback</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+
+      <!-- Hamburger button (shows on mobile only) -->
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Page banner -->
+  <section class="page-banner">
+    <div class="container">
+      <h1>Feedback</h1>
+      <p>Tell me what you think about my portfolio. Your rating helps me improve.</p>
+    </div>
+  </section>
+
+  <!-- Feedback -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="feedback-top">
+
+        <!-- Feedback form -->
+        <div class="form-card">
+          <form class="feedback-form" id="feedbackForm" novalidate>
+            <h3 class="form-title">Leave your feedback</h3>
+            <p class="form-note">Fields marked with <span class="required">*</span> are required.</p>
+
+            <div class="form-group">
+              <label for="fbName">Your Name <span class="required">*</span></label>
+              <input type="text" id="fbName" name="name" placeholder="Enter your name" maxlength="40" autocomplete="name">
+              <small class="error-msg" id="fbNameError"></small>
+            </div>
+
+            <div class="form-group">
+              <span class="label" id="ratingLabel">Rating <span class="required">*</span></span>
+              <div class="star-input" id="starInput" role="radiogroup" aria-labelledby="ratingLabel">
+                <input type="radio" name="rating" id="star1" value="1"><label for="star1" title="1 star">&#9733;</label>
+                <input type="radio" name="rating" id="star2" value="2"><label for="star2" title="2 stars">&#9733;</label>
+                <input type="radio" name="rating" id="star3" value="3"><label for="star3" title="3 stars">&#9733;</label>
+                <input type="radio" name="rating" id="star4" value="4"><label for="star4" title="4 stars">&#9733;</label>
+                <input type="radio" name="rating" id="star5" value="5"><label for="star5" title="5 stars">&#9733;</label>
+                <span class="star-text" id="starText">Choose a rating</span>
+              </div>
+              <small class="error-msg" id="fbRatingError"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="fbComment">Comment <span class="required">*</span></label>
+              <textarea id="fbComment" name="comment" rows="5" maxlength="300" placeholder="What did you like? What can I improve?"></textarea>
+              <div class="field-footer">
+                <small class="error-msg" id="fbCommentError"></small>
+                <small class="char-count" id="fbCount">0 / 300</small>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Submit Feedback</button>
+            <p class="fb-success" id="fbSuccess" role="status"></p>
+          </form>
+        </div>
+
+        <!-- Rating summary -->
+        <div class="fb-summary" id="fbSummary">
+          <p class="fb-summary-label">Average rating</p>
+          <p class="fb-average" id="fbAverage">0.0</p>
+          <div class="fb-stars" id="fbAverageStars"></div>
+          <p class="fb-total" id="fbTotal">0 reviews</p>
+          <div class="fb-bars" id="fbBars"></div>
+        </div>
+
+      </div>
+
+      <!-- Submitted feedback cards -->
+      <div class="fb-list-head">
+        <h2 class="fb-heading">What visitors say</h2>
+        <div class="fb-tools">
+          <label for="fbSort" class="sr-only">Sort feedback</label>
+          <select id="fbSort">
+            <option value="newest">Newest first</option>
+            <option value="highest">Highest rating</option>
+            <option value="lowest">Lowest rating</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="fb-grid" id="fbGrid"></div>
+
+      <div class="fb-empty" id="fbEmpty" hidden>
+        <p>No feedback yet. Be the first to leave a review!</p>
+        <button type="button" class="btn btn-outline" id="fbRestore">Restore sample feedback</button>
+      </div>
+
+      <p class="fb-note">Feedback is saved only in this browser (local storage). Cards marked "Sample" are example reviews.</p>
+    </div>
+  </section>
+
+  <!-- Small message that appears after deleting -->
+  <div class="toast" id="fbToast" hidden>
+    <span id="fbToastText">Feedback deleted.</span>
+    <button type="button" id="fbUndo">Undo</button>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>&copy; 2026 Sayyam Ali. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="https://github.com/sayyam727" target="_blank">GitHub</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
